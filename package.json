@@ -1,0 +1,14 @@
+{
+  "name": "robofleet-dashboard",
+  "version": "1.0.0",
+  "description": "Live dashboard for a simulated fleet of robots (Node.js + Express)",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
