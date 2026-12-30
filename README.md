@@ -27,6 +27,29 @@ It joins the two things I'm working on: full-stack web development and robotics.
 | POST | `/api/robots/:id/command` | `{ "action": "pause" \| "resume" }` or `{ "action": "goto", "x": 40, "y": 60 }` |
 | GET | `/api/stats` | Fleet summary |
 
+## How robots behave
+
+The server advances the simulation every 500 ms. A robot is in one of three states: `moving`, `paused` or `charging`.
+
+| Rule | Per tick | Roughly per second |
+|---|---|---|
+| Movement | 2 map units | 4 units |
+| Battery drain while moving | 0.15% | 0.3% |
+| Charging at the dock, (5, 5) | 1.5% | 3% |
+
+Charging from 20% to 100% takes 54 ticks, about 27 seconds. The map is 100 × 100 with (0, 0) at the top left, so `y` increases downwards.
+
+Commands interact with these rules in ways that are not obvious from the endpoint table:
+
+- **Low battery overrides `goto`.** At 20% or less the request still returns 200, but the next tick resets the target to the dock.
+- **`goto` is a single waypoint.** On arrival the robot picks a new random target. It does not stop and wait.
+- **`goto` also un-pauses** a paused robot.
+- **`goto` interrupts charging.** Above 20%, the robot leaves with a partial charge.
+- **`resume` does not interrupt charging** in practice: the robot's target is still the dock, so the next tick puts it back into `charging`.
+- **`x` and `y` must be JSON numbers.** `"40"` as a string is rejected with 400.
+
+State is held in memory, so restarting the server creates a new random fleet of four robots. The API has no authentication.
+
 ## Run it
 
 Requires Node.js 18 or newer.
